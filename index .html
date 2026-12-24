@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#00796b">
+<title>Rohit Tools</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f4f7f6}
+header{background:#00796b;color:#fff;padding:14px;font-size:20px}
+nav{display:flex}
+nav button{flex:1;padding:14px;border:0;background:#e0f2f1;font-size:16px}
+nav button.on{background:#fff;border-bottom:3px solid #00796b;font-weight:bold}
+.row{display:flex;gap:8px;padding:12px}
+.row input{flex:1;padding:12px;font-size:16px}
+.row button{padding:12px 18px;font-size:20px;background:#00796b;color:#fff;border:0;border-radius:8px}
+.item{display:flex;align-items:center;gap:10px;background:#fff;margin:6px 12px;padding:12px;border-radius:8px}
+.item .t{flex:1}
+.item small{color:#777;display:block}
+.item input{width:22px;height:22px}
+.item .x{background:none;border:0;font-size:20px;color:#c62828}
+.done{text-decoration:line-through;color:#888}
+.note{font-size:12px;color:#777;padding:0 12px}
+</style>
+</head>
+<body>
+<header>Rohit Tools</header>
+<nav>
+<button id="b0" class="on" onclick="tab(0)">Habits</button>
+<button id="b1" onclick="tab(1)">Scan Log</button>
+</nav>
+<div class="row">
+<input id="in" placeholder="New habit">
+<button onclick="add()">+</button>
+</div>
+<div class="note" id="nt"></div>
+<div id="list"></div>
+<script>
+var keys=['habits','scans'];
+var hints=['New habit','CT/X-ray, body part, note'];
+var cur=0;
+var data=[load(0),load(1)];
+function load(i){try{return JSON.parse(localStorage.getItem(keys[i]))||[]}catch(e){return []}}
+function save(){localStorage.setItem(keys[cur],JSON.stringify(data[cur]))}
+function tab(i){
+ cur=i;
+ document.getElementById('b0').className=i==0?'on':'';
+ document.getElementById('b1').className=i==1?'on':'';
+ document.getElementById('in').placeholder=hints[i];
+ document.getElementById('nt').textContent=i==1?'मरीज़ का नाम या ID मत लिखो':'';
+ draw();
+}
+function add(){
+ var v=document.getElementById('in').value.trim();
+ if(!v)return;
+ data[cur].unshift({t:v,d:false,at:new Date().toLocaleString()});
+ document.getElementById('in').value='';
+ save();draw();
+}
+function tick(i){data[cur][i].d=!data[cur][i].d;save();draw()}
+function del(i){data[cur].splice(i,1);save();draw()}
+function draw(){
+ var h='';
+ data[cur].forEach(function(it,i){
+  h+='<div class="item">';
+  if(cur==0)h+='<input type="checkbox" '+(it.d?'checked':'')+' onchange="tick('+i+')">';
+  h+='<div class="t"><span class="'+(it.d?'done':'')+'">'+esc(it.t)+'</span><small>'+it.at+'</small></div>';
+  h+='<button class="x" onclick="del('+i+')">&#10005;</button></div>';
+ });
+ document.getElementById('list').innerHTML=h;
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+tab(0);
+</script>
+</body>
+</html>
